@@ -1,0 +1,13 @@
+# Rama testów bezpieczeństwa (20.11.2026): domyślne reguły Gitleaksa + wyjątek na jawne atrapy.
+# Wyjątek dotyczy wyłącznie WARTOŚCI zawierających jawny znacznik atrapy — prawdziwy klucz
+# w pliku testowym nadal zostanie zatrzymany. Zmiana wyjątków = decyzja w przeglądzie.
+title = "obsidian-web-mcp — gitleaks"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Jawne atrapy w testach i dokumentacji"
+regexTarget = "secret"
+# Znacznik musi stać jako osobny człon wartości (początek/koniec albo separator), nie w środku losowego ciągu.
+regexes = ['''(?i)(^|[^a-z0-9])(test|fake|dummy|example|sample|placeholder|atrapa|przyklad|przykład)([^a-z0-9]|$)''']

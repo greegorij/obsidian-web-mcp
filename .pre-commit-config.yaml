@@ -1,0 +1,26 @@
+# Rama testów bezpieczeństwa: skanery sekretów przy zapisie i wysyłce.
+# Kanon: ~/.claude/templates/bezpieczny-kod
+default_stages: [pre-commit]
+default_install_hook_types: [pre-commit, pre-push]
+repos:
+  # Narzędzie systemowe w przypiętej wersji (brew pin gitleaks) — pre-commit niczego nie pobiera.
+  # Brak narzędzia = błąd haka = blokada (odmowa przy własnej awarii).
+  # Wysyłka: skan wszystkich commitów wysyłanej gałęzi, których nie ma jeszcze na serwerze (nowa gałąź,
+  # nieaktualna baza i pierwsza wysyłka repo też). Znane ograniczenie: przy wysyłce kilku gałęzi naraz
+  # pre-commit podaje tylko pierwszą — wysyłaj gałęzie pojedynczo; brama scalania sprawdza ponownie.
+  # Skan wszystkich lokalnych gałęzi odrzucony: blokowałby wysyłkę cudzymi, niewysłanymi gałęziami.
+  - repo: local
+    hooks:
+      - id: sekrety-przy-zapisie
+        name: sekrety — zapis zmian (gitleaks)
+        entry: gitleaks git --pre-commit --staged --redact --no-banner --exit-code 1
+        language: system
+        pass_filenames: false
+        stages: [pre-commit]
+      - id: sekrety-przy-wysylce
+        name: sekrety — wysyłka (gitleaks)
+        entry: bash -c 'exec gitleaks git --redact --no-banner --exit-code 1 --log-opts="${PRE_COMMIT_TO_REF:-HEAD} --not --remotes"'
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
