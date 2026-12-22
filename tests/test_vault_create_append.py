@@ -198,7 +198,8 @@ def test_vault_append_concurrent_respects_max_content_size(monkeypatch, vault_di
     losers = [p for p in payloads if p not in on_disk]
     assert len(winners) == 1
     assert len(losers) == 1
-    assert on_disk == base + winners[0]
+    # vault_append wstawia \n, gdy treść nie kończy się nowym wierszem.
+    assert on_disk == base + "\n" + winners[0]
     assert ok[0]["size"] == len(on_disk_bytes)
 
 
