@@ -5,14 +5,17 @@ description = "Secure remote MCP server for Obsidian vaults -- access your notes
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "mcp[cli]>=1.9.0",
+    # Działające wersje trzyma uv.lock (w repo od 22.12.2026): `uv run` na serwerze
+    # instaluje dokładnie ten zestaw. mcp <2: skok wersji głównej tylko świadomą zmianą.
+    "mcp[cli]>=1.30.0,<2",
     "python-frontmatter>=1.1.0",
     "pydantic>=2.0",
     "watchdog>=4.0.0",
     "httpx>=0.27",
     "google-auth>=2.0",
     "requests>=2.0",
-    "cryptography>=48.0.1,<49",
+    # cryptography 50: świadomy skok wersji głównej (22.12.2026); 51 osobną zmianą.
+    "cryptography>=50.0.2,<51",
     # pydantic-settings: tranzytywna (mcp[cli]→pydantic-settings), przypięta JAWNIE
     # dla alertu Dependabota (06.07.2026):
     #   GHSA-4xgf-cpjx-pc3j (MEDIUM) — pydantic-settings: NestedSecretsSettingsSource
@@ -21,7 +24,7 @@ dependencies = [
     # Podłoga bez sufitu (wzorzec jarvis-infra #231) — górną granicę trzyma mcp.
     "pydantic-settings>=2.14.2",
     # Rama testów bezpieczeństwa (20.11.2026): pyjwt i anyio tranzytywne (mcp[cli]),
-    # przypięte JAWNIE, bo usługa jest wystawiona do internetu, a uv.lock nie jest w repo:
+    # przypięte JAWNIE, bo usługa jest wystawiona do internetu:
     #   pyjwt <2.15.0 — m.in. fałszowanie tokenu pustym kluczem HMAC przez JWK,
     #     obejście weryfikacji roszczeń, odmowa usługi przy zagnieżdżonym nagłówku.
     #   anyio <4.14.2 — podszycie certyfikatu TLS (kodowanie IDNA 2003), zawieszenie procesów.
